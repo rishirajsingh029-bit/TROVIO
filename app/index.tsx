@@ -1,77 +1,55 @@
-import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
-import { Text } from '@/components/ui/text';
-import { Link, Stack } from 'expo-router';
-import { MoonStarIcon, StarIcon, SunIcon } from 'lucide-react-native';
-import { useColorScheme } from 'nativewind';
+import { Stack, useRouter } from 'expo-router';
+import { ArrowRight } from 'lucide-react-native';
 import * as React from 'react';
-import { Image, type ImageStyle, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const LOGO = {
-  light: require('@/assets/images/react-native-reusables-light.png'),
-  dark: require('@/assets/images/react-native-reusables-dark.png'),
-};
-
-const SCREEN_OPTIONS = {
-  title: 'React Native Reusables',
-  headerTransparent: true,
-  headerRight: () => <ThemeToggle />,
-};
-
-const IMAGE_STYLE: ImageStyle = {
-  height: 76,
-  width: 76,
-};
-
-export default function Screen() {
-  const { colorScheme } = useColorScheme();
+export default function SplashScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   return (
-    <>
-      <Stack.Screen options={SCREEN_OPTIONS} />
-      <View className="flex-1 items-center justify-center gap-8 p-4">
-        <Image source={LOGO[colorScheme ?? 'light']} style={IMAGE_STYLE} resizeMode="contain" />
-        <View className="gap-2 p-4">
-          <Text className="ios:text-foreground font-mono text-sm text-muted-foreground">
-            1. Edit <Text variant="code">app/index.tsx</Text> to get started.
-          </Text>
-          <Text className="ios:text-foreground font-mono text-sm text-muted-foreground">
-            2. Save to see your changes instantly.
-          </Text>
-        </View>
-        <View className="flex-row gap-2">
-          <Link href="https://reactnativereusables.com" asChild>
-            <Button>
-              <Text>Browse the Docs</Text>
-            </Button>
-          </Link>
-          <Link href="https://github.com/founded-labs/react-native-reusables" asChild>
-            <Button variant="ghost">
-              <Text>Star the Repo</Text>
-              <Icon as={StarIcon} />
-            </Button>
-          </Link>
-        </View>
+    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + 24 }]}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={styles.bgBlobA} />
+      <View style={styles.bgBlobB} />
+      <View style={styles.center}>
+        <Text style={styles.logo} accessibilityRole="header">
+          TROVIO<Text style={styles.dot}>.</Text>
+        </Text>
+        <Text style={styles.tagline}>Move Together.</Text>
+        <Text style={styles.sub}>Find your people. Share your ride.</Text>
       </View>
-    </>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/login')}
+        style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]}>
+        <Text style={styles.ctaText}>Get Started</Text>
+        <ArrowRight size={20} color="#1e1e24" />
+      </Pressable>
+    </View>
   );
 }
 
-const THEME_ICONS = {
-  light: SunIcon,
-  dark: MoonStarIcon,
-};
-
-function ThemeToggle() {
-  const { colorScheme, toggleColorScheme } = useColorScheme();
-
-  return (
-    <Button
-      onPressIn={toggleColorScheme}
-      size="icon"
-      variant="ghost"
-      className="ios:size-9 rounded-full web:mx-4">
-      <Icon as={THEME_ICONS[colorScheme ?? 'light']} className="size-5" />
-    </Button>
-  );
-}
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#faf8f5', paddingHorizontal: 32, overflow: 'hidden' },
+  bgBlobA: {
+    position: 'absolute', width: 320, height: 320, borderRadius: 160,
+    backgroundColor: '#dfdbd2', opacity: 0.5, top: -100, right: -120,
+  },
+  bgBlobB: {
+    position: 'absolute', width: 260, height: 260, borderRadius: 130,
+    backgroundColor: '#f9c823', opacity: 0.18, bottom: 80, left: -110,
+  },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  logo: { fontSize: 48, fontWeight: '900', color: '#1e1e24', letterSpacing: 2 },
+  dot: { color: '#f9c823' },
+  tagline: { marginTop: 8, fontSize: 20, fontWeight: '700', color: '#b56e38' },
+  sub: { marginTop: 12, fontSize: 15, color: '#6e6a63', textAlign: 'center' },
+  cta: {
+    alignSelf: 'center', width: '100%', maxWidth: 420, height: 56, borderRadius: 28,
+    backgroundColor: '#f9c823', flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'center', gap: 8,
+  },
+  ctaText: { fontSize: 17, fontWeight: '800', color: '#1e1e24' },
+});
